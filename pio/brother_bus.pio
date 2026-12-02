@@ -1,0 +1,37 @@
+; ==============================================
+; brother_bus.pio — Brother bus 8-bit full-duplex shifter
+; ==============================================
+;
+; Mirrors the uCOM87 serial peripheral in I/O transfer mode:
+;   - SCK idles HIGH
+;   - SI changes on the falling edge of SCK
+;   - SO is sampled just before the rising edge
+;   - MSB first
+;   - 4 PIO cycles per bit, 2 low / 2 high (50% duty)
+;
+; Free-running: the SM stalls on `pull` with SCK and SI high until the CPU
+; writes a byte to the TX FIFO. After 8 bits it pushes the received byte and
+; goes back to the stall. The CPU must read exactly one RX word per TX word.
+;
+; TX word:  byte in bits [31:24]  (OSR shifts left)
+; RX word:  byte in bits [7:0]    (ISR shifts left, no autopush)
+;
+; Pins:
+;   side-set -> SCK
+;   out/set  -> SI
+;   in       -> SO
+
+.program brother_bus
+.side_set 1
+
+.wrap_target
+    set pins, 1     side 1      ; SI idle high, SCK idle high
+    pull block      side 1      ; stall here until the CPU sends a byte
+    set x, 7        side 1
+bitloop:
+    out pins, 1     side 0      ; SCK falls, SI gets next bit
+    nop             side 0      ; hold low
+    in  pins, 1     side 1      ; SCK rises, sample SO
+    jmp x--, bitloop side 1     ; SCK stays high
+    push block      side 1      ; received byte -> RX FIFO
+.wrap
