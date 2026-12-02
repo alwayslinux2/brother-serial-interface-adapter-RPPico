@@ -2,13 +2,10 @@
 // sibuffer.c — SI Ring Buffer (outgoing to typewriter)
 // ==============================================
 //
-// Plain ring buffer, no compression.
-// Compiled only when USE_COMPRESSION is 0.
+// Plain ring buffer
 //
 
 #include "config.h"
-
-#if !USE_COMPRESSION
 
 #include "buffers.h"
 #include "debug.h"
@@ -70,5 +67,3 @@ void siBufferDiscard(uint8_t n) {
         if (!siBufferPop(&dummy)) break;
     }
 }
-
-#endif // !USE_COMPRESSION

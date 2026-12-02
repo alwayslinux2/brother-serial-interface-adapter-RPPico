@@ -44,30 +44,11 @@ extern "C" {
 // ==============================================
 
 // Physical memory allocations
-#define SI_BUFFER_SIZE (1024 - (DEBUG_ENABLED * 256))
+// IF-60 interface provided 8K of buffer. 
+#define SI_BUFFER_SIZE (8*1024)
 
 // Buffer size for SO (incoming from typewriter)
 #define SO_BUFFER_SIZE 16
-
-// ==============================================
-// Compression Configuration
-// ==============================================
-//
-// Set to 1 to enable heatshrink compression on the SI buffer.
-// Set to 0 to compile out all compression code entirely.
-//
-#define USE_COMPRESSION 0
-
-#if USE_COMPRESSION
-
-// Heatshrink parameters (must also match heatshrink_config.h)
-#define HS_WINDOW_SZ2 6
-#define HS_LOOKAHEAD_SZ2 4
-
-// Peek buffer: must be > your max peek-ahead (12 for CSI-SGR Sequences)
-#define PEEK_BUF_SIZE           12
-
-#endif // USE_COMPRESSION
 
 // ==============================================
 // Operation Modes

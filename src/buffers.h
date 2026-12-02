@@ -2,9 +2,8 @@
 // buffers.h — Ring Buffer Interface
 // ==============================================
 //
-// SI buffer: implemented in sibuffer.c or sicompressedbuffer.c
-//            depending on USE_COMPRESSION in config.h.
-// SO buffer: implemented in sobuffer.c (always uncompressed).
+// SI buffer: implemented in sibuffer.c 
+// SO buffer: implemented in sobuffer.c
 //
 #ifndef BUFFERS_H
 #define BUFFERS_H
