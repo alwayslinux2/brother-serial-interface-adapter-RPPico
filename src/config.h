@@ -48,7 +48,7 @@ extern "C" {
 #define SI_BUFFER_SIZE (8*1024)
 
 // Buffer size for SO (incoming from typewriter)
-#define SO_BUFFER_SIZE 16
+#define SO_BUFFER_SIZE (8*1024)
 
 // ==============================================
 // Operation Modes
@@ -151,6 +151,11 @@ static const bool AUTO_CARRIAGE_RETURN = true;
 // true  = Return key sends LF (0x0A) — modern terminal compatibility
 static const bool RETURN_AS_LF = true;
 
+// On a typewriter, backspace doesn't delete the character from the paper. DEL does attempt
+// to erase, on typewriters with an erase/lift-off ribbon. So, for a typewriter backspace is really
+// just stepping back one character, and it may allow overstrike. 
+// This allows the conversion to serial of the Backspace key to be different from the actual delete key
+// implemented as a VT terminal CSI cursor left arrow ESC sequence.
 static const bool BACKSPACE_AS_LEFT_ARROW = true;
 
 // ANSI Formatting Coalescing (SGR)

@@ -79,7 +79,6 @@ AX-20 has pin 12 grounded. Pin 11 might be mototr power on some typewriters, jus
 The 6 data lines are operated as open collector with pull up to 5V. There are 3 data lines TO the typewriter, and 3 data lines FROM the typewriter. Although bidirectional level shifter devices might work, they kind of suck.
 
 You can use the 3D printed connector thing linked above, or if you are re-populating the moterboard that didn't have the connector harness, the motherboard has 12 vias at 2mm spacing, which matches a JST PH 2mm connector, which you can then hook up with a JST PH pigtail, and just pull out the wires you aren't using to make them safe. Route the pigtail lines to your level shifters and then shifters to the pico. I managed to cram the pico and the level shifters into the TW shell just off the left edge of the keyboard, then routed a USB C female panel mount to USB micro B extension cable from the pico around to the back panel, and cut a hole to mount the panel mount. 
---
 
 ### RP Pico Wiring
 

@@ -2,6 +2,7 @@
     "configurations": [
         {
             "name": "Pico",
+            "configurationProvider": "ms-vscode.cmake-tools",
             "includePath": [
                 "${workspaceFolder}/**",
                 "${userHome}/.pico-sdk/sdk/2.3.1/**"
