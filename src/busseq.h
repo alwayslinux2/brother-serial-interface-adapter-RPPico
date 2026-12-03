@@ -19,9 +19,6 @@
 extern "C" {
 #endif
 
-// RLE marker byte — never appears in the bus protocol
-#define BSB_REPEAT  0xFF
-
 // Max encoded buffer length
 #define BSB_MAX     12
 
@@ -46,22 +43,11 @@ static inline bool bsbHasData(const BusSequenceBuffer *s) {
 }
 
 // Returns the next bus byte and advances internal state.
-// When idx lands on BSB_REPEAT: buf[idx+1] is the remaining count,
-// buf[idx+2] is the byte to emit. Decrements count in place;
-// when count reaches zero, advances idx past the 3-byte RLE triplet.
-// Always decrements bytesLeft.
 static inline uint8_t bsbNext(BusSequenceBuffer *s) {
     uint8_t b = s->buf[s->idx];
     s->bytesLeft--;
-    if (b != BSB_REPEAT) {
-        s->idx++;
-        return b;
-    }
-    uint8_t byte = s->buf[s->idx + 2];
-    if (--s->buf[s->idx + 1] == 0) {
-        s->idx += 3;
-    }
-    return byte;
+    s->idx++;
+    return b;
 }
 
 // ==============================================
@@ -94,18 +80,6 @@ static inline void bsbAddByte3(BusSequenceBuffer *s, uint8_t a, uint8_t b, uint8
     s->buf[s->len++] = b;
     s->buf[s->len++] = c;
     s->bytesLeft += 3;
-}
-
-// Append an RLE-encoded repeated byte.
-// Encodes as [BSB_REPEAT, count, byte]. If count is 0, the triplet
-// is written but adds nothing to bytesLeft — harmless, avoids a branch
-// at the call site.
-static inline void bsbAddRepeat(BusSequenceBuffer *s, uint8_t b, uint8_t count) {
-    if (count == 0) return;
-    s->buf[s->len++] = BSB_REPEAT;
-    s->buf[s->len++] = count;
-    s->buf[s->len++] = b;
-    s->bytesLeft += count;
 }
 
 // Append all bytes from a TranslateResult

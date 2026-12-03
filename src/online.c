@@ -23,6 +23,7 @@
 // to drain one per transfer cycle.
 //
 #include <pico/stdlib.h>
+#include <pico/stdio_usb.h>
 
 #include "online.h"
 #include "escape.h"
@@ -50,8 +51,12 @@
 static void bsbAddMove(Protocol *ps, int16_t delta) {
     if (delta == 0) return;
     bsbAddByte(&ps->bsb, 0x8B);
-    if (delta > 0) bsbAddRepeat(&ps->bsb, 0x00, (uint8_t)delta);
-    if (delta < 0) bsbAddRepeat(&ps->bsb, 0x03, (uint8_t)(-delta));
+    if (delta > 0) 
+        for (int16_t c=delta; c>0; c--)
+            bsbAddByte(&ps->bsb, 0x00);
+    if (delta < 0) 
+        for (int16_t c=-delta; c>0; c--)
+            bsbAddByte(&ps->bsb, 0x03);
     if (ps->underlineEnabled) bsbAddByte(&ps->bsb, 0x8A);
 }
 
@@ -549,7 +554,8 @@ ProtocolStatus onlineHandleSI(Protocol *ps) {
         siBufferPop(&si_byte);
         uint8_t remaining = (ps->line < LINES_PER_PAGE) ? LINES_PER_PAGE - ps->line : 0;
         bsbClear(&ps->bsb);
-        bsbAddRepeat(&ps->bsb, 0x9F, remaining);
+        for (int16_t r=remaining; remaining>0; remaining--)
+            bsbAddByte(&ps->bsb, 0x9F);
         ps->line = 1;
         DBG_EVENT_HEX("FF LINES", remaining);
         return PS_STATUS_ONLINE;
@@ -601,7 +607,8 @@ ProtocolStatus onlineHandleSI(Protocol *ps) {
         uint8_t delta = target - ps->column;
         bsbClear(&ps->bsb);
         bsbAddByte(&ps->bsb, 0x8B);
-        bsbAddRepeat(&ps->bsb, 0x00, delta);
+        for (int16_t t=delta; t>0; t--)
+            bsbAddByte(&ps->bsb, 0x00);
         ps->column = target;
         DBG_EVENT_HEX("HT TO COL", target);
         return PS_STATUS_ONLINE;
@@ -661,11 +668,20 @@ ProtocolStatus onlineHandleSO(Protocol *ps) {
 
     uint8_t b = ps->ts.receivedByte;
 
-/*    // If USB CDC isn't actually connected, pass bytes straight through
-    if (! stdio_usb_connected()) {
-        siBufferPush(b);
+#if AUTO_PASSTHROUGH
+    // If no USB CDC host is connected, echo the raw keyboard byte straight
+    // back to the typewriter instead of translating it for the serial host.
+    // Queue it directly in the transfer layer so the non-circular BSB cannot
+    // fill up and lock passthrough up after BSB_MAX characters.
+    if (!stdio_usb_connected()) {
+        if (b<0xF0 && transferQueueSI(&ps->ts, b)) {
+            DBG_EVENT_HEX("SO PASSTHROUGH", b);
+        } else {
+            DBG_EVENT_HEX("SO PASSTHROUGH DROPPED", b);
+        }
         return PS_STATUS_ONLINE;
-    }*/
+    }
+#endif
 
     DBG_CHAR_EVENT_HEX("SO RECEIVED", b);
 

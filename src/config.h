@@ -64,6 +64,14 @@ extern "C" {
 // If disabled, 0x11 over serial is needed to start communication
 #define AUTO_SELECT 1
 
+// Automatic keyboard passthrough when no USB CDC host is connected
+// (most useful when USE_USB_CDC_BRIDGE is 1).
+// If enabled, keyboard bytes received from the typewriter are echoed
+// straight back to the typewriter (without translation/encoding) whenever
+// stdio_usb_connected() reports false. Once a USB host connects, keyboard
+// bytes are sent to the serial host as usual.
+#define AUTO_PASSTHROUGH 1
+
 // ASCII Wheel Selection
 // Controls how country/region switches are interpreted based on the wheel used.
 //
