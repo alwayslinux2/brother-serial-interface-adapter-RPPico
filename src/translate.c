@@ -23,11 +23,13 @@ int8_t serialHtDelta(uint8_t serialByte) {
 
 bool isNonTranslatingKey(uint8_t busByte) {
     switch (busByte) {
-        case 0x08:  // Half-space / micro-step
-        case 0x09:  // Index / express
-        case 0x0B:  // Unknown function key
-        case 0x0C:  // Correction / erase
-        case 0x1D:  // Relocate
+        case 0x08:  // T Set / T Clr
+        case 0x09:  // Unknown
+        case 0x0B:  // L Margin / R Margin
+        case 0x0C:  // Reloc
+        case 0x1D:  // 1/2 Backspace
+        //case 0x05: // M Rel / L IND -- Allow bypass and use as ESC
+        case 0x11: // Pitch select
             return true;
         default:
             return false;

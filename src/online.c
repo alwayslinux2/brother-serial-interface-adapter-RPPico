@@ -674,7 +674,7 @@ ProtocolStatus onlineHandleSO(Protocol *ps) {
     // Queue it directly in the transfer layer so the non-circular BSB cannot
     // fill up and lock passthrough up after BSB_MAX characters.
     if (!stdio_usb_connected()) {
-        if (b<0xF0 && transferQueueSI(&ps->ts, b)) {
+        if (b<0xF0 && b!=0x8E && transferQueueSI(&ps->ts, b)) {
             DBG_EVENT_HEX("SO PASSTHROUGH", b);
         } else {
             DBG_EVENT_HEX("SO PASSTHROUGH DROPPED", b);

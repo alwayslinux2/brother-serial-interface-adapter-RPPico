@@ -96,11 +96,11 @@ TranslateResult flattenUtf8(const uint8_t *buf, uint8_t len) {
             
             // --- Universal Letter Overstrikes ---
 
-            // Æ (AE): 'A' (0x41) over 'E' (0x45)
-            case 0x86: return result3(0x41, 0x03, 0x45); 
+            // Æ (AE): 'A' (0x41) 1/2 over 'E' (0x45)
+            case 0x86: return result3(0x41, 0x1D, 0x45); 
             
-            // æ (ae): 'a' (0x61) over 'e' (0x65)
-            case 0xA6: return result3(0x61, 0x03, 0x65); 
+            // æ (ae): 'a' (0x61) 1/2 over 'e' (0x65)
+            case 0xA6: return result3(0x61, 0x1D, 0x65); 
             
             // Ø (O stroke): 'O' (0x4F) over '/' (0x26)
             case 0x98: return result3(0x4F, 0x03, 0x26); 
